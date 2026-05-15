@@ -1,27 +1,46 @@
-document.addEventListener('click', (event) => {
-    const target = event.target;
+document.addEventListener('DOMContentLoaded', () => {
+    const tooltip = document.createElement('div');
+    tooltip.className = 'tooltip';
+    document.body.appendChild(tooltip);
 
-    if (!target.classList.contains('has-tooltip')) return;
+    document.addEventListener('click', (event) => {
+        const target = event.target;
 
-    event.preventDefault();
+        if (!target.classList.contains('has-tooltip')) {
+            tooltip.classList.remove('tooltip_active');
+            return;
+        }
 
-    let tooltip = target.querySelector('.tooltip');
+        event.preventDefault();
 
-    if (!tooltip) {
-        tooltip = document.createElement('div');
-        tooltip.className = 'tooltip';
-        tooltip.textContent = target.getAttribute('title');
-        
-        target.appendChild(tooltip);
-    }
+        const newText = target.getAttribute('title');
+        const currentText = tooltip.textContent;
+        const isActive = tooltip.classList.contains('tooltip_active');
 
-    tooltip.classList.toggle('tooltip_active');
+        if (newText === currentText && isActive) {
+            tooltip.classList.remove('tooltip_active');
+            return;
+        }
 
-    if (tooltip.classList.contains('tooltip_active')) {
+        if (newText === currentText && !isActive) {
+            tooltip.classList.add('tooltip_active');
+            return;
+        }
+
+        tooltip.textContent = newText;
+        tooltip.classList.add('tooltip_active');
+
         const targetRect = target.getBoundingClientRect();
-        
-        tooltip.style.top = `${target.offsetHeight}px`;
-        tooltip.style.left = '50%';
+
+        const topPosition = targetRect.bottom + 4;
+        const leftPosition = targetRect.left + (targetRect.width / 2);
+
+        tooltip.style.top = `${topPosition}px`;
+        tooltip.style.left = `${leftPosition}px`;
         tooltip.style.transform = 'translateX(-50%)';
-    }
+    });
+
+    window.addEventListener('scroll', () => {
+        tooltip.classList.remove('tooltip_active');
+    });
 });
